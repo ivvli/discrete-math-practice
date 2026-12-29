@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>离散数学 · 基础巩固卷</title>
+<style>
+*{box-sizing:border-box}body{max-width:1140px;margin:auto;background:#f4f5ef;color:#193737;font:16px/1.8 system-ui;padding:26px}nav,header,.row6,footer,label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav,footer{justify-content:flex-start}nav{padding-bottom:18px;border-bottom:1px solid #ccd8d1}footer{margin:12px 0}header{margin-top:20px}h1,h2,p{margin:6px 0 10px}h1{font-size:clamp(24px,4vw,36px)}b,small,summary,h2{color:#10594f}button,select,input,textarea{font:inherit;padding:6px 13px;border-radius:9px;border:1px solid #c9d7d0;color:inherit;background:white;max-width:100%}button,summary{cursor:pointer}button:hover{border-color:#157e68}.active{background:#125f51;color:white}.lost{background:#ffd7bc}.flagged{background:#ffe59c}main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px}aside,.problem{background:white;border:1px solid #dfe6df;border-radius:14px;padding:22px;overflow-wrap:anywhere}aside{position:sticky;top:12px;align-self:start;max-height:95vh;overflow:auto}#map6{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}#map6 button{padding:5px 0}.problem{margin:13px 0;scroll-margin:12px}.problem p,li,.mine{white-space:pre-wrap}summary{font-weight:600}details{margin-top:14px;border-top:1px solid #e2eae4;padding-top:10px}.math,.mine,.trap{padding:13px;border-radius:8px;background:#ebf5f1}.trap{background:#fff2dc;color:#7b471c}.mine{background:#f3f4f6}textarea{width:100%;min-height:160px}input{width:100%}.chars button,.binary button{margin:4px 4px 0 0}.chars button{padding:4px 9px}label{border-top:1px solid #ddd;padding:7px 0}ol{padding-left:24px}table{border-collapse:collapse}td,th{padding:4px 12px;border:1px solid #abc}svg,table{max-width:100%;margin:14px auto}svg{display:block}.flag{font-size:14px}#save{font-size:13px;margin-left:auto}#base6{padding-bottom:40px}
+@media(max-width:760px){main{display:block}aside{position:static;max-height:none}body{padding:13px}.problem{padding:14px}#save{margin:0}button{font-size:14px}}
+@media print{body{padding:0;background:white;font-size:11pt}main{display:block}aside,nav,footer,button,summary,#base6,#summary6,header small,header~p,select,.chars{display:none!important}.problem{border:0;border-bottom:1px solid #aaa;padding:8px;break-inside:avoid}h2{break-after:avoid}textarea,input{border:0;border-bottom:1px solid #ccc}textarea{height:14em}input::placeholder,textarea::placeholder{color:transparent}}
+</style>
+<nav><b>离散数学 · 基础巩固卷</b><span id=save></span></nav>
+<footer><button id=expand>展开全部答案</button><button onclick="window.print()">打印当前视图 / 存为 PDF</button></footer><div id=course></div>
+<script>
+const P=id=>document.getElementById(id),G=(id,v)=>P(id).innerHTML=v,nums=n=>Array.from({length:n},(_,i)=>i),course=P('course')
+let cache
+try{cache=window.localStorage;cache.setItem('dm-check','1');cache.removeItem('dm-check');G('save','作答自动保存在当前浏览器')}catch{let map=new Map;cache={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};G('save','浏览器限制存储，本次作答仅在当前页面保留')}
+function diagram(points,edges,off='',mark=[],dir=false){
+let pts=Object.keys(points)
+return '<svg viewBox="0 0 300 183" width="300" role="img" aria-label="顶点 '+pts.filter(x=>x!==off).join('、')+'，连接 '+edges+'">'+edges.split(' ').filter(Boolean).map(e=>{
+let [a,b]=e;if([a,b].includes(off))return ''
+let [x,y]=points[a],[u,v]=points[b],l=Math.hypot(u-x,v-y),c=(u-x)/l,s=(v-y)/l
+return '<g transform="translate('+x+' '+y+') rotate('+Math.atan2(s,c)*180/Math.PI+')"><path d="M0 0 H'+l+'" stroke="'+(mark.includes(e)?'#cd5428':'#527d73')+'" stroke-width="'+(mark.includes(e)?6:3)+'"/>'+(dir?'<path fill="#527d73" d="M'+(l-20)+' 0 l-13 -7 v14 Z"/>':'')+'</g>'}).join('')+pts.filter(x=>x!==off).map(a=>'<circle cx="'+points[a][0]+'" cy="'+points[a][1]+'" r="18" fill="#18574f"/><text fill="white" x="'+points[a][0]+'" y="'+(points[a][1]+6)+'" text-anchor="middle">'+a+'</text>').join('')+'</svg>'
+}
+const sq={1:[56,26],2:[244,26],3:[244,155],4:[56,155]},edges='12 23 34 41 13',bow={1:[40,28],2:[40,155],v:[150,91],3:[260,28],4:[260,155]},eb='12 1v 2v v3 v4 34',A=[[0,1,1,1],[1,0,1,0],[1,1,0,1],[1,0,1,0]]
+function table(rows,cols,mat,top=''){
+return '<table><tr><th>'+top+'</th>'+cols.map(v=>'<th>'+v+'</th>').join('')+'</tr>'+mat.map((r,i)=>'<tr><th>'+rows[i]+'</th>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'}
+const basicData=[{"chapter":"集合","text":"A={1,2,3}，B={3,4}。A∩B 中有几个元素？","ans":"1","steps":["交集只留两边都有的元素。","只有 3 同时出现，所以交集为 {3}。"],"trap":"填元素个数 1，不填元素本身。","rubric":[]},{"chapter":"集合","text":"A={a,b}，幂集 P(A) 有几个元素？","ans":"4","steps":["每个元素可选或不选，2²=4。","列出来是 ∅、{a}、{b}、{a,b}。"],"trap":"别漏空集和全集。","rubric":[]},{"chapter":"二元关系","text":"在 {1,2,3} 上，R={(1,1),(2,2)}。最少添加几个序偶就能使 R 自反？","ans":"1","steps":["自反要求每个元素都与自己相关。","只缺 (3,3)。"],"trap":"自反看主对角线。","rubric":[]},{"chapter":"偏序与格","text":"在 1＜2＜3 这条链上，2∨3 等于几？","ans":"3","steps":["∨ 表示最小上界。","两点可比，取较大者 3。"],"trap":"∧ 才取较小者。","rubric":[]},{"chapter":"图论","text":"一张无向图有 5 条边，所有顶点的度数之和是多少？","ans":"10","steps":["一条边贡献两个端点。","度数和为 2×5=10。"],"trap":"已知边数求度数和要乘 2。","rubric":[]},{"chapter":"图论","text":"简单无向图只有三条边 12、13、14，顶点 1 的度是多少？","ans":"3","steps":["每个两位数表示一条边。","三条边都接在 1 上，所以度为 3。"],"trap":"数接触该点的边。","rubric":[]},{"chapter":"代数结构","text":"在整数加法下，单位元是多少？","ans":"0","steps":["单位元要保持原数不变。","对每个整数 a，a+0=0+a=a。"],"trap":"加法中的 0 是单位元。","rubric":[]},{"chapter":"代数结构","text":"在整数乘法下，零元是多少？","ans":"0","steps":["零元会把结果变成自己。","任何整数乘 0 都是 0。"],"trap":"乘法的单位元是 1。","rubric":[]},{"chapter":"命题逻辑","text":"p 真、q 假时，p→q 的真值是多少？真填 1，假填 0。","ans":"0","steps":["蕴含仅在前件真、后件假时为假。","本题正好是这一行。"],"trap":"按题意用数字填答。","rubric":[]},{"chapter":"谓词逻辑","text":"论域为 {1,2,3,4}，满足 x＞2 的元素有几个？","ans":"2","steps":["逐个代入。","3 和 4 满足条件。"],"trap":"严格大于不包含 2。","rubric":[]},{"chapter":"集合","text":"空集是任意集合的子集。","ans":"对","steps":["子集要求左边每个元素都在右边。","空集没有元素能违反要求。"],"trap":"∅⊆A 和 ∅∈A 不同。","rubric":[]},{"chapter":"二元关系","text":"若关系 R 中有 (1,2) 和 (2,3)，则 R 一定有 (1,3)。","ans":"错","steps":["题目没有给出传递性。","只含这两个序偶的关系就不含 (1,3)。"],"trap":"只有已知传递才能直接推出。","rubric":[]},{"chapter":"格","text":"任意非空链都是格。","ans":"对","steps":["链上任意两个元素都可比。","较小者为交，较大者为并。"],"trap":"每一对分别求交和并。","rubric":[]},{"chapter":"格","text":"三元素链 0＜a＜1 中，a 有补元。","ans":"错","steps":["与 0 作并得 a，达不到顶。","与 1 或自身作交得 a，达不到底。"],"trap":"补元要同时满足两个条件。","rubric":[]},{"chapter":"图论","text":"欧拉路允许重复经过某个顶点。","ans":"对","steps":["欧拉路要求每条边恰好走一次。","只要边未重复，顶点可以再次经过。"],"trap":"哈密顿路才要求每个顶点只访问一次。","rubric":[]},{"chapter":"图论","text":"两个简单无向图的顶点数相等，就一定同构。","ans":"错","steps":["三个点可以连成三角形，也可以连成一条链。","前者有 3 条边，后者只有 2 条边，不同构。"],"trap":"先比较边数。","rubric":[]},{"chapter":"代数结构","text":"一个群可以有两个不同的单位元。","ans":"错","steps":["若 e、f 都是单位元，则 e∗f=f。","又因为 f 是单位元，e∗f=e。因此 e=f。"],"trap":"单位元若存在就唯一。","rubric":[]},{"chapter":"代数结构","text":"每个循环群都是交换群。","ans":"对","steps":["设生成元为 g，任意两个元素写成 gᵐ 和 gⁿ。","交换次序后指数由 m+n 变成 n+m，结果相同。"],"trap":"反过来不一定成立。","rubric":[]},{"chapter":"命题逻辑","text":"p∨q 为真时，p 和 q 必须同时为真。","ans":"错","steps":["取 p 真、q 假。","此时 p∨q 仍然为真。"],"trap":"同时为真是合取 ∧ 的要求。","rubric":[]},{"chapter":"谓词逻辑","text":"“所有同学都及格了”的否定是“至少有一名同学没及格”。","ans":"对","steps":["否定全称量词要改用存在量词。","同时否定“及格”这个条件。"],"trap":"“所有同学都没及格”要求过强。","rubric":[]},{"chapter":"二元关系","text":"A={1,2}，R={(1,1),(2,2)}。\n① 按 1、2 的顺序写关系矩阵。\n② R 是否自反？是否对称？各写一句理由。\n③ 已知 R 是等价关系，写出 [1] 和 [2]。","ans":"矩阵为两行 1 0、0 1。自反且对称。[1]={1}，[2]={2}。","steps":["第 i 行第 j 列表示 (i,j) 是否出现，因此矩阵为\n1 0\n0 1","两个对角位置都是 1，所以自反。每个序偶反过来仍是自身，所以对称。","1 只与 1 相关，2 只与 2 相关，两个类分别是 {1}、{2}。"],"trap":"对称并不要求每个位置都填 1。","rubric":[[3,"矩阵"],[2,"自反及理由"],[2,"对称及理由"],[3,"两个等价类"]]},{"chapter":"格与布尔代数","text":"观察下图，越高表示越大。\n① 写出最大元和最小元。\n② 求 a∧b 和 a∨b。\n③ 写出 a 的补元、0 的补元。这个格是否有补？","ans":"最大元 1，最小元 0。a∧b=0，a∨b=1。a 与 b 互补，0 与 1 互补，是有补格。","steps":["顺着线向上到顶得到 1，向下到底得到 0。","a、b 的唯一共同下界是 0，唯一共同上界是 1。","a 和 b 交到底、并到顶，0 和 1 也一样。四个元素都有补元。"],"trap":"补元要看交和并两个结果。","rubric":[[2,"最大与最小元"],[4,"交和并各 2 分"],[2,"两组补元"],[2,"是否有补及理由"]]},{"chapter":"图论","text":"观察下图。\n① 写出 1、2、3、4 的度数。\n② 从 1 到 4 最少走几条边？\n③ 写出一条欧拉路和一条哈密顿路，可以用同一条路线。\n④ 有没有欧拉回路和哈密顿回路？","ans":"度数依次为 1、2、2、1。最少 3 步。1→2→3→4 同时满足两种路的要求。两种回路都没有。","steps":["两头各接一条边，中间各接两条边。","从 1 到 4 只能依次经过 2、3，共走 3 条边。","这条路线恰好走完所有边，也恰好访问每个点一次。","有两个奇度点，不能形成欧拉回路。顶点 1 只有一条边，无法从不同边进出，所以没有哈密顿回路。"],"trap":"路可以不闭合，回路必须回到起点。","rubric":[[2,"度数"],[2,"最少步数"],[3,"两种路"],[3,"两种回路及理由"]]},{"chapter":"代数结构","text":"在模 6 加法群 {0,1,2,3,4,5} 中，相加后取除以 6 的余数。\n① 写出单位元和 2 的逆元。\n② 从 0 开始每次加 2，直到回到 0。写出 ⟨2⟩ 和 2 的阶。\n③ 1、2 中谁能生成整个群？","ans":"单位元 0，2 的逆元 4。⟨2⟩={0,2,4}，2 的阶为 3。只有 1 能生成整个群。","steps":["加 0 保持原数。2+4=6，取余得 0。","0→2→4→0，加三次才第一次回来，所以阶为 3。","加 1 时依次经过 0、1、2、3、4、5。加 2 只能到偶数。"],"trap":"最后回到的 0 不重复计数。","rubric":[[2,"单位元"],[2,"逆元"],[2,"子群"],[2,"阶"],[2,"判断生成元并说明"]]},{"chapter":"命题逻辑","text":"用真值表证明 p→q 与 ¬p∨q 等值。\n提示：先按 00、01、10、11 写出 p、q，再加上 ¬p、p→q、¬p∨q 三列。","ans":"两列真值均为 1、1、0、1，所以等值。","steps":["取 1 为真、0 为假。先把 p 的值逐行反转得到 ¬p。","p　q　¬p　p→q　¬p∨q\n0　0　 1　　 1　　　 1\n0　1　 1　　 1　　　 1\n1　0　 0　　 0　　　 0\n1　1　 0　　 1　　　 1","对所有赋值，最后两列均相同，故 p→q ≡ ¬p∨q。"],"trap":"证明等值要比较所有行。","rubric":[[2,"四种赋值"],[2,"否定列"],[2,"蕴含列"],[2,"析取列"],[2,"等值结论"]]},{"chapter":"谓词逻辑","text":"论域为全班同学。P(x) 表示 x 参加复习，Q(x) 表示 x 完成练习。已知所有参加复习的同学都完成了练习，小李参加了复习。证明小李完成了练习。\n提示：用 a 代表小李，先把“所有同学”的规则用到 a 身上。","ans":"由 ∀x(P(x)→Q(x)) 和 P(a) 推出 Q(a)。","steps":["① ∀x(P(x)→Q(x))，前提。\n② P(a)，前提。","③ P(a)→Q(a)，由①全称实例化。","④ Q(a)，由②③使用假言推理。因此小李完成了练习。"],"trap":"“所有 P 都是 Q”用蕴含连接。","rubric":[[3,"全称前提"],[2,"小李参加复习"],[3,"全称实例化"],[2,"推出结论"]]}];
+function mock(){
+const extraFig=j=>j===21?diagram({0:[150,160],a:[60,90],b:[240,90],1:[150,22]},'0a 0b a1 b1'):j===22?diagram({1:[30,90],2:[110,90],3:[190,90],4:[270,90]},'12 23 34'):''
+function normalize(j,v){return v.normalize('NFKC').trim()}
+const items=basicData,skey='dm-easy26.v1',round=Number(cache.getItem(skey)||1),ns=skey+'.'+round
+let state=JSON.parse(cache.getItem(ns)||'null')||{a:{},flags:{},marks:{},sent:false}
+const {a,flags,marks,sent}=state
+function keep(){cache.setItem(ns,JSON.stringify(state))}
+const done=j=>!!a[j]?.trim(),hit=j=>done(j)&&normalize(j,a[j])===normalize(j,items[j].ans)
+const sec=['填空题','判断题','简答题','证明题'],starts=[0,10,20,24],instruction=['每空 2 分。请填数字。','每题 2 分。选择对或错。','每题 10 分。写出关键步骤，矩阵每行可用换行分隔。','每题 10 分。写出证明依据和中间推导。']
+function val(j){if(j<20)return hit(j)?2:0
+let q=items[j];return q.rubric.every((_,k)=>marks[j+'-'+k]!=null)?q.rubric.reduce((v,_,k)=>v+marks[j+'-'+k],0):null}
+document.title='离散数学 · 基础巩固卷'
+course.innerHTML='<header><div><small>期末模拟　/　第 '+round+' 次　·　'+(sent?'已交卷':'作答中')+'</small><h1>'+document.title+'</h1></div><b id="summary6"></b></header><p>满分 100 分　｜　填空 20　判断 20　简答 40　证明 20</p><p>'+(sent?'请对照解析逐项自评。每个评分项可给部分分，所有项目评完才计算总分。':('自编基础练习，建议 40 分钟。填空与判断各 5 分钟，简答 20 分钟，证明 10 分钟。')+'大题可以输入文字或公式，点题下可核对答案，交卷后统计得分。')+'</p><main id="mx"><article id="sheet"></article><aside><b>答题卡</b><div id="map6"></div><div id="info6"></div><button class="active" id="submit6"></button><div id="round6"></div></aside></main>'
+const sheet=P('sheet')
+let list=items.map((q,j)=>{
+let part=starts.indexOf(j)
+let html=part<0?'':'<h2>'+['一','二','三','四'][part]+'、'+sec[part]+'</h2><small>'+instruction[part]+'</small>'
+html+='<div class="problem" id="prob'+j+'"><div class="row6"><b>第 '+(j+1)+' 题　·　'+(j<20?2:10)+' 分</b>'+(sent?'<b id="v'+j+'"></b>':'<button class="flag">标记</button>')+'</div><p>'+q.text+'</p>'+extraFig(j)
+if(sent){
+html+='<div class="mine"></div><p class="math"><b>'+q.chapter+'　·　参考答案</b><br>'+q.ans+'</p><b>逐步解答</b><ol>'+q.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><div class="trap"><strong>易错点</strong>　'+q.trap+'</div>'
+if(j>=20)html+='<h3>按步骤自评</h3>'+q.rubric.map(([n,t],k)=>'<label>'+t+'<select aria-label="'+t+'"><option value="">待评</option>'+nums(n+1).map(x=>'<option value="'+x+'">'+x+' / '+n+'</option>').join('')+'</select></label>').join('')+'<button class=zero>本题未作答或全错 · 记 0 分</button>'
+}else html+=j<10?'<input inputmode=numeric placeholder="填整数" aria-label="第'+(j+1)+'空">':j<20?'<div class=binary><button>对</button><button>错</button></div>':'<textarea aria-label="第'+(j+1)+'题作答" placeholder="在这里写出解题过程，表格可逐行输入"></textarea><div class=chars>'+[...'∅∈⊆∪∩×∨∧¬→↔∀∃ℤ∗⁻¹²³⁴⁵⟨⟩'].map(x=>'<button>'+x+'</button>').join('')+'</div>'
+return html+'</div>'})
+sheet.innerHTML=list.join('')+'<div id=base6></div>'
+if(!sent)items.forEach((q,j)=>P('prob'+j).insertAdjacentHTML('beforeend','<details><summary>查看答案与解析</summary><p class=math><b>'+q.chapter+' · 参考答案</b><br>'+q.ans+'</p><ol>'+q.steps.map(t=>'<li>'+t+'</li>').join('')+'</ol><div class=trap>易错点　'+q.trap+'</div>'+(j>=20?'<h3>评分细则</h3>'+q.rubric.map(([n,t])=>'<div>'+n+' 分　'+t+'</div>').join(''):'')+'</details>'))
+P('expand').hidden=sent;P('expand').textContent='展开全部答案'
+P('expand').onclick=()=>{let open=!!document.querySelector('details:not([open])');document.querySelectorAll('details').forEach(d=>d.open=open);P('expand').textContent=open?'收起全部答案':'展开全部答案'}
+function roundTo(r){cache.setItem(skey,r);mock();window.scrollTo(0,0)}
+let max=round;while(cache.getItem(skey+'.'+(max+1)))max++
+if(max>1){G('round6','<hr>记录　<select>'+nums(max).map(i=>'<option '+(round===i+1?'selected':'')+' value="'+(i+1)+'">第 '+(i+1)+' 次</option>').join('')+'</select>');P('round6').querySelector('select').onchange=e=>roundTo(+e.target.value)}
+function send(){
+if(sent){if(confirm('开始新一轮同一套试题？旧记录会保留。'))roundTo(max+1);return}
+let empty=items.flatMap((_,j)=>done(j)?[]:[j+1])
+if(!confirm((empty.length?'还没答第 '+empty.join('、')+' 题。':'26 题均已作答。')+'交卷后本次答案将锁定，确认交卷并查看解析吗？'))return
+state.sent=true;keep();mock();window.scrollTo(0,0)
+}
+function update(){
+let n=items.filter((_,j)=>done(j)).length,auto=items.slice(0,20).reduce((s,_,j)=>s+val(j),0),pending=items.slice(20).filter((_,j)=>val(j+20)===null).length
+let sum=auto+items.slice(20).reduce((s,_,j)=>s+(val(j+20)||0),0)
+G('summary6',sent?(pending?'客观题 '+auto+' / 40　·　待自评 '+pending+' 题':'总分 '+sum+' / 100'):'已答 '+n+' / 26')
+G('map6',items.map((_,j)=>{
+let color=sent?val(j)===null?'':val(j)===(j<20?2:10)?'active':'lost':flags[j]?'flagged':done(j)?'active':''
+if(sent)G('v'+j,val(j)===null?'待自评':val(j)+' 分')
+return '<button data-j="'+j+'" class="'+color+'">'+(j+1)+'</button>'}).join(''))
+P('map6').querySelectorAll('button').forEach(btn=>btn.onclick=()=>P('prob'+btn.dataset.j).scrollIntoView())
+G('info6',sent?'<p>客观题 '+auto+' / 40　<br>主观题 '+(pending?'待评完':' '+(sum-auto)+' / 60')+'</p>绿色满分，橙色失分，白色待评。':'<p>绿色已答，黄色标记，白色未答。</p>还剩 '+(26-n)+' 题未答')
+G('base6','<p>'+P('summary6').textContent+'</p><button class=active>'+(sent?'回到答题卡':'交卷并查看解析')+'</button>')
+P('base6').querySelector('button').onclick=sent?()=>P('map6').scrollIntoView():send
+}
+P('submit6').textContent=sent?'重做一套 · 保留记录':'交卷并查看解析';P('submit6').onclick=send
+items.forEach((q,j)=>{
+let box=P('prob'+j)
+if(sent){
+box.querySelector('.mine').textContent='你的作答　'+(done(j)?a[j]:'未作答')
+let fields=box.querySelectorAll('select');fields.forEach((f,k)=>{let id=j+'-'+k;f.value=marks[id]??'';f.onchange=()=>{marks[id]=f.value===''?null:+f.value;keep();update()}})
+if(fields.length)box.querySelector('.zero').onclick=()=>{if([...fields].some(f=>+f.value>0)&&!confirm('将本题的自评分全部改成 0 吗？'))return;fields.forEach(f=>{f.value=0;f.onchange()})}
+return}
+const flag=box.querySelector('.flag')
+function paint(){flag.textContent=flags[j]?'已标记 ★':'标记';flag.classList.toggle('flagged',!!flags[j])}paint()
+flag.onclick=()=>{flags[j]=!flags[j];paint();keep();update()}
+let input=box.querySelector('textarea,input')
+if(input){input.value=a[j]||'';input.oninput=()=>{a[j]=input.value;keep();update()}
+box.querySelectorAll('.chars button').forEach(btn=>btn.onclick=()=>{input.setRangeText(btn.textContent,input.selectionStart,input.selectionEnd,'end');input.focus();input.oninput()})}
+else {let btns=box.querySelectorAll('.binary button');btns.forEach(btn=>{btn.classList.toggle('active',a[j]===btn.textContent);btn.onclick=()=>{a[j]=btn.textContent;btns.forEach(x=>x.classList.toggle('active',a[j]===x.textContent));keep();update()}})}
+})
+update()
+}
+
+
+mock()</script></html>
